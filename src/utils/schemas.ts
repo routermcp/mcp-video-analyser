@@ -31,6 +31,18 @@ export const getConfigInputSchema = v.object({});
 export type GetConfigInput = v.InferOutput<typeof getConfigInputSchema>;
 
 /**
+ * Schema for get_video_overview tool input
+ */
+export const getVideoOverviewInputSchema = v.object({
+  filePath: v.pipe(v.string(), v.minLength(1, "File path is required")),
+  provider: v.optional(v.picklist(["google", "kimi"])),
+  model: v.optional(v.string()),
+  forceRefresh: v.optional(v.boolean()),
+});
+
+export type GetVideoOverviewInput = v.InferOutput<typeof getVideoOverviewInputSchema>;
+
+/**
  * JSON Schema type for MCP tools - matches the SDK's expected type
  */
 export interface JsonSchema {
@@ -130,6 +142,7 @@ function getFieldDescription(name: string): string {
     prompt: "The prompt/question to ask about the video content",
     provider: "Provider to use: google or kimi (defaults to config default)",
     model: "Specific model to use (defaults to config default)",
+    forceRefresh: "If true, bypass cache and perform fresh analysis (default: false)",
   };
 
   return descriptions[name] ?? "";

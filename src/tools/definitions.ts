@@ -6,6 +6,7 @@ import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import {
   analyzeVideoInputSchema,
   getConfigInputSchema,
+  getVideoOverviewInputSchema,
   listProvidersInputSchema,
   valibotToJsonSchema,
 } from "../utils/schemas.js";
@@ -19,6 +20,15 @@ export const toolDefinitions: Tool[] = [
       "The video file must be a valid video format (mp4, webm, mov, avi, mkv) " +
       "and within the configured size limit.",
     inputSchema: valibotToJsonSchema(analyzeVideoInputSchema),
+  },
+  {
+    name: "get_video_overview",
+    description:
+      "Get a comprehensive overview of a video file with caching. " +
+      "Returns cached analysis if available, otherwise performs fresh analysis and caches the result. " +
+      "Use forceRefresh=true to bypass cache. " +
+      "Cache is automatically invalidated when the video file is modified.",
+    inputSchema: valibotToJsonSchema(getVideoOverviewInputSchema),
   },
   {
     name: "list_providers",

@@ -4,11 +4,15 @@
 
 import { createPartFromUri, createUserContent, GoogleGenAI } from "@google/genai";
 import { loadConfig } from "../../config/index.js";
-import { GOOGLE_MODELS } from "../../config/schema.js";
 import type { VideoAnalysisRequest, VideoAnalysisResponse } from "../../types/index.js";
 import { getVideoMimeType, validateVideoFile } from "../../utils/video.js";
 import type { VideoProvider } from "../types.js";
 import { extractFileInfo, waitForFileProcessing } from "./file-api.js";
+import {
+  FALLBACK_GOOGLE_MODELS,
+  fetchVideoCapableModels,
+  getVideoCapableModelsSync,
+} from "./models.js";
 
 /**
  * Google Gemini video analysis provider
@@ -16,7 +20,14 @@ import { extractFileInfo, waitForFileProcessing } from "./file-api.js";
 export class GoogleProvider implements VideoProvider {
   readonly name = "google" as const;
   readonly displayName = "Google Gemini";
-  readonly models = GOOGLE_MODELS;
+
+  /**
+   * Static models list (fallback)
+   * Use fetchModels() for dynamic fetching
+   */
+  get models(): readonly string[] {
+    return getVideoCapableModelsSync();
+  }
 
   private client: GoogleGenAI | null = null;
 
@@ -147,6 +158,20 @@ export class GoogleProvider implements VideoProvider {
     } catch (_error) {
       return false;
     }
+  }
+
+  /**
+   * Fetch video-capable models dynamically from the Google API
+   * Returns cached results if available, otherwise fetches from API
+   */
+  async fetchModels(): Promise<readonly string[]> {
+    const apiKey = this.getApiKey();
+    if (!apiKey) {
+      // Return fallback if no API key configured
+      return FALLBACK_GOOGLE_MODELS;
+    }
+
+    return fetchVideoCapableModels(apiKey);
   }
 }
 

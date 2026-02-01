@@ -135,6 +135,43 @@ class ProviderRegistry {
   }
 
   /**
+   * Get provider info with dynamic model fetching
+   * This fetches models from APIs when available
+   */
+  async getProviderInfoAsync(): Promise<ProviderInfo[]> {
+    const config = loadConfig();
+    const providers = this.list();
+
+    const infos = await Promise.all(
+      providers.map(async (provider) => {
+        const providerConfig = config?.providers[provider.name];
+
+        // Use dynamic fetching if available, otherwise fall back to static list
+        let models: readonly string[];
+        if (provider.fetchModels && provider.isConfigured()) {
+          try {
+            models = await provider.fetchModels();
+          } catch {
+            models = provider.models;
+          }
+        } else {
+          models = provider.models;
+        }
+
+        return {
+          name: provider.name,
+          displayName: provider.displayName,
+          enabled: providerConfig?.enabled ?? false,
+          configured: provider.isConfigured(),
+          models,
+        };
+      }),
+    );
+
+    return infos;
+  }
+
+  /**
    * Check if any provider is configured
    */
   hasConfiguredProvider(): boolean {

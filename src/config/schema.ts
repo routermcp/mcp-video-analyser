@@ -111,7 +111,9 @@ export function getDefaultConfig(): AppConfig {
 }
 
 /**
- * Google Gemini models that support video
+ * Google Gemini models that support video (fallback list)
+ * For dynamic model fetching, use the provider's fetchModels() method
+ * @deprecated Use provider.fetchModels() for dynamic model list
  */
 export const GOOGLE_MODELS = [
   "gemini-2.5-flash",
@@ -127,7 +129,8 @@ export const GOOGLE_MODELS = [
 export const KIMI_MODELS = ["kimi-k2.5", "kimi-k2"] as const;
 
 /**
- * Get models for a specific provider
+ * Get models for a specific provider (synchronous, uses fallback/cache)
+ * For dynamic model fetching, use providerRegistry.getProviderInfoAsync()
  */
 export function getModelsForProvider(provider: "google" | "kimi"): readonly string[] {
   return provider === "google" ? GOOGLE_MODELS : KIMI_MODELS;

@@ -20,7 +20,8 @@ export interface VideoProvider {
   readonly displayName: string;
 
   /**
-   * List of supported models
+   * List of supported models (fallback/cached)
+   * For dynamic models, use getModels() instead
    */
   readonly models: readonly string[];
 
@@ -43,6 +44,12 @@ export interface VideoProvider {
    * Optional: Validate API key by making a test request
    */
   validateApiKey?(): Promise<boolean>;
+
+  /**
+   * Optional: Fetch models dynamically from the API
+   * If not implemented, falls back to static `models` property
+   */
+  fetchModels?(): Promise<readonly string[]>;
 }
 
 /**

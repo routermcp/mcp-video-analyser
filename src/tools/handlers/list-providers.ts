@@ -12,7 +12,8 @@ import { providerRegistry } from "../../providers/index.js";
 export async function handleListProviders(_args: unknown): Promise<CallToolResult> {
   try {
     const config = loadConfig();
-    const providerInfo = providerRegistry.getProviderInfo();
+    // Use async method to fetch dynamic models from APIs
+    const providerInfo = await providerRegistry.getProviderInfoAsync();
 
     const lines: string[] = ["# Available Providers", ""];
 

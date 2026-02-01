@@ -88,6 +88,7 @@ async function main(): Promise<void> {
 
   // Log to stderr (stdout is used for MCP communication)
   console.error(`${SERVER_NAME} v${SERVER_VERSION} running`);
+  console.error(`Run 'npx mcp-video-analyser setup' to configure providers`);
 }
 
 // Start the server

@@ -43,18 +43,25 @@
   },
   "keywords": [
     "mcp",
+    "model-context-protocol",
     "video",
     "analysis",
     "gemini",
     "kimi",
     "ai",
     "vision",
-    "multimodal"
+    "multimodal",
+    "claude",
+    "llm"
   ],
-  "author": "",
+  "author": "routermcp",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "git+https://github.com/routermcp/mcp-video-analyser.git"
+  },
+  "homepage": "https://github.com/routermcp/mcp-video-analyser#readme",
+  "bugs": {
+    "url": "https://github.com/routermcp/mcp-video-analyser/issues"
   }
 }

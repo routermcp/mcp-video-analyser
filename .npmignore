@@ -1,0 +1,55 @@
+# Source files (dist is published instead)
+src
+
+# Config files
+.config
+.mcp.json
+biome.json
+tsconfig.json
+
+# Development files
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE/Editor
+.idea
+.vscode
+*.swp
+*.swo
+
+# AI assistants
+.claude
+.cursor
+
+# Git
+.git
+.gitignore
+
+# Environment
+.env
+.env.*
+
+# Lock files
+bun.lock
+package-lock.json
+yarn.lock
+
+# Test files
+*.test.ts
+*.spec.ts
+__tests__
+coverage
+
+# Documentation (README is kept)
+docs
+CHANGELOG.md
+CONTRIBUTING.md
+
+# Temporary files
+*.tmp
+*.temp
+.cache
+
+# Node modules (npm handles this automatically, but explicit)
+node_modules

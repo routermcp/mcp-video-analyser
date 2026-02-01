@@ -1,5 +1,43 @@
+# Dependencies
 node_modules
+
+# Build output
 dist
+
+# Config (user-specific)
 .config
+
+# Logs
 *.log
+
+# OS files
 .DS_Store
+Thumbs.db
+
+# IDE/Editor
+.idea
+.vscode
+*.swp
+*.swo
+
+# AI assistants
+.claude
+.cursor
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Lock files (optional - uncomment if not committing)
+# bun.lock
+# package-lock.json
+# yarn.lock
+
+# Test coverage
+coverage
+
+# Temporary files
+*.tmp
+*.temp
+.cache

@@ -38,6 +38,32 @@ export function loadRawConfig(): AppConfig | null {
 }
 
 /**
+ * Load raw config from a specific scope
+ * Returns null if config doesn't exist for that scope
+ */
+export function loadRawConfigFromScope(scope: ConfigScope): AppConfig | null {
+  const configPath = getConfigPath(scope);
+
+  if (!existsSync(configPath)) {
+    return null;
+  }
+
+  try {
+    const content = readFileSync(configPath, "utf-8");
+    const parsed = jsonc.parse(content);
+
+    const validation = safeValidateConfig(parsed);
+    if (!validation.success) {
+      return null;
+    }
+
+    return validation.data as AppConfig;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Load config with environment variables resolved
  */
 export function loadConfig(): AppConfig | null {

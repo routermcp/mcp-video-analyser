@@ -95,12 +95,14 @@ export async function askConfigureProvider(providerName: string): Promise<boolea
 
 /**
  * Ask for API key
+ * If initialValue is provided, it will be shown as the default
  */
-export async function askApiKey(providerName: string): Promise<string> {
+export async function askApiKey(providerName: string, initialValue?: string): Promise<string> {
   const apiKey = await p.text({
     message: `Enter ${providerName} API Key (or env var like \${GOOGLE_API_KEY}):`,
     // biome-ignore lint/suspicious/noTemplateCurlyInString: intentional placeholder showing env var syntax
-    placeholder: "${GOOGLE_API_KEY}",
+    placeholder: initialValue || "${GOOGLE_API_KEY}",
+    initialValue: initialValue,
     validate: (value) => {
       if (!value || value.trim().length === 0) {
         return "API key is required";

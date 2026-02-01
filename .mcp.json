@@ -2,11 +2,7 @@
   "mcpServers": {
     "mcp-video-analyser": {
       "command": "bun",
-      "args": ["run", "src/index.ts"],
-      "env": {
-        "GOOGLE_API_KEY": "${GOOGLE_API_KEY}",
-        "MOONSHOT_API_KEY": "${MOONSHOT_API_KEY}"
-      }
-    }
+      "args": ["run", "src/index.ts"]
   }
+}
 }

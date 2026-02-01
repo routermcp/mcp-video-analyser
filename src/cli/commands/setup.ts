@@ -2,7 +2,7 @@
  * Setup command - interactive configuration wizard
  */
 
-import { saveConfig } from "../../config/index.js";
+import { loadRawConfigFromScope, saveConfig } from "../../config/index.js";
 import { getConfigPath } from "../../config/paths.js";
 import { getDefaultConfig, getDefaultModelForProvider } from "../../config/schema.js";
 import type { AppConfig, ConfigScope, ProviderName } from "../../types/index.js";
@@ -29,18 +29,21 @@ interface SetupOptions {
 export async function runSetup(options: SetupOptions = {}): Promise<void> {
   showIntro();
 
-  // Get config from defaults
-  const config = getDefaultConfig();
-
   // 1. Ask for scope (or use provided)
   const scope = options.scope ?? (await askConfigScope());
+
+  // Load existing config for this scope (if any)
+  const existingConfig = loadRawConfigFromScope(scope);
+
+  // Start with defaults, will merge with existing values
+  const config = getDefaultConfig();
 
   // 2. Ask for default provider
   const defaultProvider = await askDefaultProvider();
   config.defaultProvider = defaultProvider;
 
   // 3. Configure the default provider first
-  await configureProvider(config, defaultProvider);
+  await configureProvider(config, defaultProvider, existingConfig);
 
   // Set default model based on provider
   config.defaultModel = getDefaultModelForProvider(defaultProvider);
@@ -52,10 +55,13 @@ export async function runSetup(options: SetupOptions = {}): Promise<void> {
   );
 
   if (configureOther) {
-    await configureProvider(config, otherProvider);
+    await configureProvider(config, otherProvider, existingConfig);
   } else {
-    // Keep other provider disabled
+    // Keep other provider disabled (but preserve existing API key if any)
     config.providers[otherProvider].enabled = false;
+    if (existingConfig?.providers[otherProvider]?.apiKey) {
+      config.providers[otherProvider].apiKey = existingConfig.providers[otherProvider].apiKey;
+    }
   }
 
   // 5. Save the config
@@ -79,11 +85,18 @@ export async function runSetup(options: SetupOptions = {}): Promise<void> {
 /**
  * Configure a specific provider
  */
-async function configureProvider(config: AppConfig, provider: ProviderName): Promise<void> {
+async function configureProvider(
+  config: AppConfig,
+  provider: ProviderName,
+  existingConfig: AppConfig | null,
+): Promise<void> {
   const displayName = provider === "google" ? "Google Gemini" : "Moonshot Kimi";
 
-  // Ask for API key
-  const apiKey = await askApiKey(displayName);
+  // Get existing API key if available
+  const existingApiKey = existingConfig?.providers[provider]?.apiKey;
+
+  // Ask for API key (with existing value pre-filled if available)
+  const apiKey = await askApiKey(displayName, existingApiKey);
   config.providers[provider].apiKey = apiKey;
   config.providers[provider].enabled = true;
 

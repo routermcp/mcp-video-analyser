@@ -1,52 +1,38 @@
+/**
+ * MCP tool definitions
+ */
+
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import {
-  createItemSchema,
-  createResourceSchema,
-  deleteResourceSchema,
-  getResourceSchema,
-  listItemsSchema,
-  listResourcesSchema,
-  updateResourceSchema,
+  analyzeVideoInputSchema,
+  getConfigInputSchema,
+  listProvidersInputSchema,
+  valibotToJsonSchema,
 } from "../utils/schemas.js";
-import { valibotToJsonSchema } from "../utils/valibot-to-json-schema.js";
 
 export const toolDefinitions: Tool[] = [
-  // Resource tools
   {
-    name: "list_resources",
-    description: "List all resources in your account",
-    inputSchema: valibotToJsonSchema(listResourcesSchema),
+    name: "analyze_video",
+    description:
+      "Analyze a local video file using AI vision models. " +
+      "Supports Google Gemini and Moonshot Kimi providers. " +
+      "The video file must be a valid video format (mp4, webm, mov, avi, mkv) " +
+      "and within the configured size limit.",
+    inputSchema: valibotToJsonSchema(analyzeVideoInputSchema),
   },
   {
-    name: "get_resource",
-    description: "Get details of a specific resource",
-    inputSchema: valibotToJsonSchema(getResourceSchema),
+    name: "list_providers",
+    description:
+      "List all available video analysis providers and their supported models. " +
+      "Shows which providers are enabled and configured.",
+    inputSchema: valibotToJsonSchema(listProvidersInputSchema),
   },
   {
-    name: "create_resource",
-    description: "Create a new resource",
-    inputSchema: valibotToJsonSchema(createResourceSchema),
-  },
-  {
-    name: "update_resource",
-    description: "Update an existing resource",
-    inputSchema: valibotToJsonSchema(updateResourceSchema),
-  },
-  {
-    name: "delete_resource",
-    description: "Delete a resource",
-    inputSchema: valibotToJsonSchema(deleteResourceSchema),
-  },
-
-  // Item tools
-  {
-    name: "list_items",
-    description: "List all items in a resource",
-    inputSchema: valibotToJsonSchema(listItemsSchema),
-  },
-  {
-    name: "create_item",
-    description: "Create a new item in a resource",
-    inputSchema: valibotToJsonSchema(createItemSchema),
+    name: "get_config",
+    description:
+      "Get the current configuration. " +
+      "API keys are masked for security. " +
+      "Shows default provider, models, and video settings.",
+    inputSchema: valibotToJsonSchema(getConfigInputSchema),
   },
 ];

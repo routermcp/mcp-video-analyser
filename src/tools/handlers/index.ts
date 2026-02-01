@@ -1,17 +1,19 @@
-import { createItem } from "./create-item.js";
-import { createResource } from "./create-resource.js";
-import { deleteResource } from "./delete-resource.js";
-import { getResource } from "./get-resource.js";
-import { listItems } from "./list-items.js";
-import { listResources } from "./list-resources.js";
-import { updateResource } from "./update-resource.js";
+/**
+ * Tool handlers registry
+ */
 
-export const handlers = {
-  list_resources: listResources,
-  get_resource: getResource,
-  create_resource: createResource,
-  update_resource: updateResource,
-  delete_resource: deleteResource,
-  list_items: listItems,
-  create_item: createItem,
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { handleAnalyzeVideo } from "./analyze-video.js";
+import { handleGetConfig } from "./get-config.js";
+import { handleListProviders } from "./list-providers.js";
+
+type ToolHandler = (args: unknown) => Promise<CallToolResult>;
+
+/**
+ * Map of tool names to their handlers
+ */
+export const handlers: Record<string, ToolHandler> = {
+  analyze_video: handleAnalyzeVideo,
+  list_providers: handleListProviders,
+  get_config: handleGetConfig,
 };

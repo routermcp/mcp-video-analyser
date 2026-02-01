@@ -1,10 +1,11 @@
 {
   "mcpServers": {
-    "fetch-mcp": {
+    "mcp-video-analyser": {
       "command": "node",
       "args": ["dist/index.js"],
       "env": {
-        "API_KEY": "your-api-key-here"
+        "GOOGLE_API_KEY": "your-google-api-key",
+        "MOONSHOT_API_KEY": "your-moonshot-api-key"
       }
     }
   }

@@ -87,9 +87,9 @@ async function configureProvider(config: AppConfig, provider: ProviderName): Pro
   config.providers[provider].apiKey = apiKey;
   config.providers[provider].enabled = true;
 
-  // Ask for default model
+  // Ask for default model (pass API key for dynamic fetching)
   if (provider === "google") {
-    const model = await askGoogleModel();
+    const model = await askGoogleModel(apiKey);
     if (config.defaultProvider === "google") {
       config.defaultModel = model;
     }

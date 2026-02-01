@@ -4,7 +4,8 @@
 
 import * as p from "@clack/prompts";
 import pc from "picocolors";
-import { GOOGLE_MODELS, KIMI_MODELS } from "../config/schema.js";
+import { KIMI_MODELS } from "../config/schema.js";
+import { FALLBACK_GOOGLE_MODELS, fetchVideoCapableModels } from "../providers/google/models.js";
 import type { ConfigScope, ProviderName } from "../types/index.js";
 
 /**
@@ -116,29 +117,29 @@ export async function askApiKey(providerName: string): Promise<string> {
 
 /**
  * Ask for default Google model
+ * If apiKey is provided, fetches models dynamically from the API
  */
-export async function askGoogleModel(): Promise<string> {
+export async function askGoogleModel(apiKey?: string): Promise<string> {
+  // Fetch models dynamically if API key is provided
+  let models: readonly string[] = FALLBACK_GOOGLE_MODELS;
+
+  if (apiKey && !apiKey.startsWith("$")) {
+    // Only try to fetch if it's a real API key (not an env var reference)
+    const spinner = createSpinner();
+    spinner.start("Fetching available models from Google API...");
+
+    try {
+      models = await fetchVideoCapableModels(apiKey);
+      spinner.stop("Fetched available models");
+    } catch {
+      spinner.stop("Could not fetch models, using defaults");
+    }
+  }
+
   const model = await p.select({
     message: "Select default Google model:",
-    options: GOOGLE_MODELS.map((m) => {
-      let hint = "";
-      switch (m) {
-        case "gemini-2.5-flash":
-          hint = "Recommended - fast & capable";
-          break;
-        case "gemini-2.5-pro":
-          hint = "Most powerful";
-          break;
-        case "gemini-2.0-flash":
-          hint = "Previous generation";
-          break;
-        case "gemini-1.5-pro":
-          hint = "Up to 1hr video";
-          break;
-        case "gemini-1.5-flash":
-          hint = "Budget-friendly";
-          break;
-      }
+    options: models.map((m) => {
+      const hint = getModelHint(m);
       return { value: m, label: m, hint };
     }),
   });
@@ -148,6 +149,50 @@ export async function askGoogleModel(): Promise<string> {
   }
 
   return model as string;
+}
+
+/**
+ * Get hint text for a model
+ */
+function getModelHint(model: string): string {
+  // Gemini 3 models
+  if (model.includes("gemini-3") && model.includes("pro")) {
+    return "Latest - most powerful";
+  }
+  if (model.includes("gemini-3") && model.includes("flash")) {
+    return "Latest - fast & efficient";
+  }
+
+  // Gemini 2.5 models
+  if (model === "gemini-2.5-flash") {
+    return "Recommended - fast & capable";
+  }
+  if (model === "gemini-2.5-pro") {
+    return "Powerful reasoning";
+  }
+  if (model.includes("gemini-2.5-flash-preview")) {
+    return "Preview - latest features";
+  }
+
+  // Gemini 2.0 models
+  if (model === "gemini-2.0-flash") {
+    return "Previous generation";
+  }
+
+  // Gemini 1.5 models
+  if (model === "gemini-1.5-pro") {
+    return "Up to 1hr video";
+  }
+  if (model === "gemini-1.5-flash") {
+    return "Budget-friendly";
+  }
+
+  // Preview models
+  if (model.includes("preview")) {
+    return "Preview";
+  }
+
+  return "";
 }
 
 /**
